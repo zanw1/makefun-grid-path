@@ -1,5 +1,4 @@
 import os
-T01=bytes.maketrans(b'.SG#\n',b'\x01\x01\x01\x00\x00')
 DIR=__file__[:-7]
 CACHE={}
 def load(name):
@@ -41,35 +40,13 @@ def solve_one(data,lo,R,C):
    seg=data[lo+r*W+pc:lo+r*W+C:2]
    if seg.count(35)!=len(seg):lattice=False;break
   if lattice:return load('room.py')['room'](data,lo,R,C,sr,sc,gr,gc,h0)
- if 0.20<=density<9:
-  iproj=load('bit.py')['iproj']
-  ans=iproj(lambda r:data[lo+r*W:lo+r*W+C],sr,sc,gr,gc)
-  if ans is not None:return ans
-  ans=iproj(lambda c:data[lo+c:hi:W],sc,sr,gc,gr)
-  if ans is not None:return ans
  for r,c in((sr,sc),(gr,gc)):
   p=lo+r*W+c
   if(r==0 or data[p-W]==35)and(r==R-1 or data[p+W]==35)and(c==0 or data[p-1]==35)and(c==C-1 or data[p+1]==35):return-1
  if density<0.25 and h0>=20:
   ans=greedy(data,lo,W,s,goal,sr,sc,gr,gc,h0)
   if ans is not None:return ans
- g=bytearray(W+R*W+W);g[W:W+R*W]=data[lo:hi].translate(T01);s+=W;goal+=W
- H=load('bit.py')
- def run(cap):
-  if W%2:return H['bitset'](g,W,s,goal,cap,h0)
-  W2=C+2;g2=bytearray(b'\x00'*W2+data[lo:hi].replace(b'\n',b'\n\n').translate(T01)+b'\x00'*W2)
-  return H['bitset'](g2,W2,(sr+1)*W2+sc,(gr+1)*W2+gc,cap,h0)
- if density<9:
-  low=density<0.25
-  if cells>=10000:
-   ans=H['scan'](g,W,goal,s,1200 if density<0.08 else 320 if low else 60)
-   if ans is not None:return ans
-  if not low and cells>16384:
-   ans=H['level'](bytearray(g),W,s,goal,48)
-   if ans is not None:return ans
-  ans=run((2000 if low else 2500)+h0)
-  if ans is not None:return ans
- return H['level'](g,W,s,goal)
+ return load('bit.py')['solve_gen'](data,lo,R,C,sr,sc,gr,gc,h0,density,cells)
 def main():
  in_dir=os.environ.get('MAKEFUN_INPUT_DIR','/input');out_dir=os.environ.get('MAKEFUN_OUTPUT_DIR','/output')
  name=os.listdir(in_dir)[0];data=open(os.path.join(in_dir,name),'rb').read()

@@ -1,4 +1,5 @@
 T01=bytes.maketrans(b'.SG#\n',b'\x01\x01\x01\x00\x00')
+OFFC={}
 def bits(g):
  x=y=0
  for j in range(8):
@@ -24,15 +25,21 @@ def room(data,lo,R,C,sr,sc,gr,gc,h0):
  south=north[w:]+bytes(w);east=west[1:]+b'\x00'
  mask=(int.from_bytes(north,'little')+2*int.from_bytes(south,'little')+4*int.from_bytes(west,'little')+8*int.from_bytes(east,'little')).to_bytes(len(north),'little')
  dests=[-2*w,-w-1,-w+1,-2,2,w-1,w+1,2*w];didx={x:i for i,x in enumerate(dests)}
- N=len(mask);M2=0;seenb=bytes(seen)
+ N=len(mask);state=(int.from_bytes(mask,'little')+16*int.from_bytes(bytes(seen),'little')).to_bytes(N,'little')
+ M2=0
  for b1,o1 in((1,-w),(2,w),(4,-1),(8,1)):
-  if o1>0:shifted=mask[o1:]+bytes(o1);sshift=seenb[o1:]+bytes(o1)
-  else:shifted=bytes(-o1)+mask[:o1];sshift=bytes(-o1)+seenb[:o1]
-  table=bytes(sum(1<<didx[o1+o2]for b2,o2 in((1,-w),(2,w),(4,-1),(8,1))if m&b2 and o1+o2)for m in range(16))+bytes(240)
-  cond=bytes(255 if m&b1 else 0 for m in range(16))+bytes(240)
-  M2|=int.from_bytes(shifted.translate(table),'little')&int.from_bytes(mask.translate(cond),'little')&int.from_bytes(sshift.translate(b'\x00\xff'+bytes(254)),'little')
+  rev=(0,2,1,0,8,0,0,0,4)[b1]
+  table=bytes(sum(1<<didx[o1+o2]for b2,o2 in((1,-w),(2,w),(4,-1),(8,1))if m&b2 and o1+o2)if m&16 and m&rev else 0 for m in range(32))+bytes(224)
+  if o1>0:shifted=state[o1:]+bytes(o1)
+  else:shifted=bytes(-o1)+state[:o1]
+  M2|=int.from_bytes(shifted.translate(table),'little')
  M2=M2.to_bytes(N,'little')
- OFF2=[tuple(dests[i]for i in range(8)if m>>i&1)for m in range(256)]
+ OFF2=OFFC.get(w)
+ if OFF2 is None:
+  OFF2=[()]
+  for m in range(1,256):
+   lsb=m&-m;OFF2.append(OFF2[m^lsb]+(dests[lsb.bit_length()-1],))
+  OFFC[w]=OFF2
  if(s&1)==(goal&1):
   seen[s]=0;f=[s];d=0
  else:
