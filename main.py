@@ -1,15 +1,12 @@
 import os
-# Exact grid shortest path. Light entry: parse, certificates, greedy,
-# dispatch. Heavy solvers in sibling heavy.py, loaded only on demand
-# so open/greedy batches never pay their compile cost.
 T01=bytes.maketrans(b'.SG#\n',b'\x01\x01\x01\x00\x00')
-H=None
-def heavy():
- global H
- if H is None:
-  H={}
-  exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'heavy.py')).read(),H)
- return H
+DIR=__file__[:-7]
+CACHE={}
+def load(name):
+ h=CACHE.get(name)
+ if h is None:
+  h={};exec(open(DIR+name).read(),h);CACHE[name]=h
+ return h
 def greedy(data,lo,W,s,goal,sr,sc,gr,gc,h0):
  g=bytearray(data[lo:lo+W*(max(sr,gr)+1)]);st=[s]
  dr=W if gr>sr else-W;dc=1 if gc>sc else-1
@@ -43,9 +40,9 @@ def solve_one(data,lo,R,C):
   for r in range((sr&1)^1,R,2):
    seg=data[lo+r*W+pc:lo+r*W+C:2]
    if seg.count(35)!=len(seg):lattice=False;break
-  if lattice:return heavy()['room'](data,lo,R,C,sr,sc,gr,gc,h0)
+  if lattice:return load('room.py')['room'](data,lo,R,C,sr,sc,gr,gc,h0)
  if 0.20<=density<9:
-  iproj=heavy()['iproj']
+  iproj=load('bit.py')['iproj']
   ans=iproj(lambda r:data[lo+r*W:lo+r*W+C],sr,sc,gr,gc)
   if ans is not None:return ans
   ans=iproj(lambda c:data[lo+c:hi:W],sc,sr,gc,gr)
@@ -57,7 +54,7 @@ def solve_one(data,lo,R,C):
   ans=greedy(data,lo,W,s,goal,sr,sc,gr,gc,h0)
   if ans is not None:return ans
  g=bytearray(W+R*W+W);g[W:W+R*W]=data[lo:hi].translate(T01);s+=W;goal+=W
- H=heavy()
+ H=load('bit.py')
  def run(cap):
   if W%2:return H['bitset'](g,W,s,goal,cap,h0)
   W2=C+2;g2=bytearray(b'\x00'*W2+data[lo:hi].replace(b'\n',b'\n\n').translate(T01)+b'\x00'*W2)
@@ -65,7 +62,7 @@ def solve_one(data,lo,R,C):
  if density<9:
   low=density<0.25
   if cells>=10000:
-   ans=H['scan'](g,W,goal,s,1500 if low else 60)
+   ans=H['scan'](g,W,goal,s,1200 if density<0.08 else 320 if low else 60)
    if ans is not None:return ans
   if not low and cells>16384:
    ans=H['level'](bytearray(g),W,s,goal,48)
