@@ -42,7 +42,7 @@ def solve_one(data,lo,R,C):
  for r,c in((sr,sc),(gr,gc)):
   p=lo+r*W+c
   if(r==0 or data[p-W]==35)and(r==R-1 or data[p+W]==35)and(c==0 or data[p-1]==35)and(c==C-1 or data[p+1]==35):return-1
- if density<0.25 and h0>=20:
+ if density<0.25 and h0>=20 and(max(R,C)<=4*min(R,C) or density<0.16):
   ans=greedy(data,lo,W,s,goal,sr,sc,gr,gc,h0)
   if ans is not None:return ans
  return load('bit.py')['solve_gen'](data,lo,R,C,sr,sc,gr,gc,h0,density,cells)

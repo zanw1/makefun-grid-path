@@ -38,7 +38,7 @@ def scan(g,W,seed,other,budget):
   while(i:=find(1,a,b))>=0:ap(i);a=find(0,i)+1
  return-1
 def bitset(g,W,s,goal,cap,h0,density):
- B=32 if W<=280 else 16
+ B=12 if W<=280 else 16
  live=pack(g,s&1);A1=pack(g,1-(s&1));odd=h0&1
  k=int(h0*0.6)if density>=0.20 else 0;k-=k%(2*B);T=1<<(goal//2)
  if k>=2*B:
@@ -99,7 +99,7 @@ def solve_gen(data,lo,R,C,sr,sc,gr,gc,h0,density,cells):
  if density<9:
   low=density<0.25
   if cells>=10000:
-   ans=scan(g,W2,goal,s,1200 if density<0.08 else 320 if low else 24)
+   ans=scan(g,W2,goal,s,600 if density<0.08 else 160 if low else 24)
    if ans is not None:return ans
   if not low and cells>16384:
    ans=level(bytearray(g),W2,s,goal,48)
