@@ -7,7 +7,7 @@ def load(name):
   h={};exec(open(DIR+name).read(),h);CACHE[name]=h
  return h
 def greedy(data,lo,W,s,goal,sr,sc,gr,gc,h0):
- g=bytearray(data[lo:lo+W*(max(sr,gr)+1)]);st=[s]
+ g=bytearray(data[lo:lo+W*(max(sr,gr)+1)]);st=[s];ap=st.append;pop=st.pop
  dr=W if gr>sr else-W;dc=1 if gc>sc else-1
  rr=abs(gr-sr);cc=abs(gc-sc);budget=2*h0+h0//2+50
  while st:
@@ -19,12 +19,12 @@ def greedy(data,lo,W,s,goal,sr,sc,gr,gc,h0):
   else:
    budget-=1
    if budget<0:return None
-   st.pop()
+   pop()
    if st:
     if p-st[-1]==dr:rr+=1
     else:cc+=1
    continue
-  g[n]=35;st.append(n)
+  g[n]=35;ap(n)
  return None
 def solve_one(data,lo,R,C):
  W=C+1;hi=lo+R*W;s=data.find(83,lo,hi)-lo;goal=data.find(71,lo,hi)-lo
@@ -35,10 +35,9 @@ def solve_one(data,lo,R,C):
  if cells>=512:
   samp=data[lo:hi:37];density=samp.count(35)/max(1,len(samp)-samp.count(10))
  if 0.35<=density<9 and(sr&1)==(gr&1)and(sc&1)==(gc&1):
-  pc=(sc&1)^1;lattice=True
+  pc=(sc&1)^1;lattice=True;ref=b'#'*((C-pc+1)//2)
   for r in range((sr&1)^1,R,2):
-   seg=data[lo+r*W+pc:lo+r*W+C:2]
-   if seg.count(35)!=len(seg):lattice=False;break
+   if data[lo+r*W+pc:lo+r*W+C:2]!=ref:lattice=False;break
   if lattice:return load('room.py')['room'](data,lo,R,C,sr,sc,gr,gc,h0)
  for r,c in((sr,sc),(gr,gc)):
   p=lo+r*W+c

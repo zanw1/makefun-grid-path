@@ -3,11 +3,12 @@ def pack(g,par):
  x=0
  for j in range(8):x+=int.from_bytes(g[par+2*j::16],'little')<<j
  return x
-def level(g,W,s,goal,probe=-1):
- g[s]=0;f=[s];d=0
+def level(g,W,s,goal,probe):
+ g[s]=0;f=[s];d=0;nxt=[]
  while f:
   if d==probe and len(f)>=6:return None
-  d+=1;nxt=[];ap=nxt.append
+  if probe>0 and len(f)>=7 and d in(24,96,160):return None
+  d+=1;ap=nxt.append
   for p in f:
    n=p-W
    if g[n]:g[n]=0;ap(n)
@@ -18,15 +19,17 @@ def level(g,W,s,goal,probe=-1):
    n=p+1
    if g[n]:g[n]=0;ap(n)
   if not g[goal]:return d
-  f=nxt
+  f,nxt=nxt,f;nxt.clear()
  return-1
 def scan(g,W,seed,other,budget):
- g=bytearray(g);st=[seed];find=g.find;rfind=g.rfind;pop=st.pop;ap=st.append
+ g=bytearray(g);st=[seed];find=g.find;rfind=g.rfind;pop=st.pop;ap=st.append;covered=0;ext=True
  while st:
   p=pop()
   if not g[p]:continue
-  if not budget:return None
-  budget-=1;lo=rfind(0,0,p)+1;hi=find(0,p)
+  if not budget:
+   if ext and covered>W*8:budget=48;ext=False
+   else:return None
+  budget-=1;lo=rfind(0,0,p)+1;hi=find(0,p);covered+=hi-lo
   if lo<=other<hi:return None
   g[lo:hi]=bytes(hi-lo)
   a,b=lo-W,hi-W
@@ -34,14 +37,14 @@ def scan(g,W,seed,other,budget):
   a,b=lo+W,hi+W
   while(i:=find(1,a,b))>=0:ap(i);a=find(0,i)+1
  return-1
-def bitset(g,W,s,goal,cap,h0,density=1):
+def bitset(g,W,s,goal,cap,h0,density):
  B=32 if W<=280 else 16
  live=pack(g,s&1);A1=pack(g,1-(s&1));odd=h0&1
  k=int(h0*0.6)if density>=0.20 else 0;k-=k%(2*B);T=1<<(goal//2)
  if k>=2*B:
   if (goal&1)==(s&1):live_r,inter=live,A1
   else:live_r,inter=A1,live
-  orig_r=live_r;a=W//2+(goal&1);c=W-a;delta=1<<(goal//2);live_r&=~delta;d=0
+  a=W//2+(goal&1);c=W-a;delta=1<<(goal//2);live_r^=delta;d=0
   while d<k:
    off=(delta&-delta).bit_length()-1-B*W
    if off>0:livec=live_r>>off;A1c=inter>>off;Fc=delta>>off
@@ -50,16 +53,11 @@ def bitset(g,W,s,goal,cap,h0,density=1):
     U=Fc|Fc<<a;H=(U|U>>c)&A1c;U=H|H<<c;Fc=(U|U>>a)&livec
     if not Fc:break
    d+=2*B;delta=Fc<<off if off else Fc
-   if not delta:
-    visited=orig_r&~live_r
-    if (goal&1)==(s&1):
-     if not visited>>(s//2)&1:return-1
-    elif not any(visited>>(p//2)&1 for p in(s-1,s+1,s-W,s+W)):return-1
-    k=0;break
-   live_r&=~delta
+   if not delta:return-1
+   live_r^=delta
   else:T=delta
  else:k=0
- a=W//2+(s&1);c=W-a;delta=1<<(s//2);live&=~delta;d=0;lim=cap-k
+ a=W//2+(s&1);c=W-a;delta=1<<(s//2);live^=delta;d=0;lim=cap-k
  while d<=lim:
   off=(delta&-delta).bit_length()-1-B*W
   if off>0:livec=live>>off;A1c=A1>>off;Fc=delta>>off;Tc=T>>off
@@ -69,7 +67,7 @@ def bitset(g,W,s,goal,cap,h0,density=1):
    if dd>=h0-k and(H if odd else Fc)&Tc:return dd-odd+k
    if not Fc:return-1
   d+=2*B;delta=Fc<<off if off else Fc
-  live&=~delta
+  live^=delta
 def iproj(get,r0,x0,r1,x1):
  if r0==r1:return None
  step=1 if r1>r0 else-1;x=x0;total=0;pf=pl=-1;r=r0
@@ -101,11 +99,11 @@ def solve_gen(data,lo,R,C,sr,sc,gr,gc,h0,density,cells):
  if density<9:
   low=density<0.25
   if cells>=10000:
-   ans=scan(g,W2,goal,s,1200 if density<0.08 else 320 if low else 60)
+   ans=scan(g,W2,goal,s,1200 if density<0.08 else 320 if low else 24)
    if ans is not None:return ans
   if not low and cells>16384:
    ans=level(bytearray(g),W2,s,goal,48)
    if ans is not None:return ans
   ans=bitset(g,W2,s,goal,(2000 if low else 2500)+h0,h0,density)
   if ans is not None:return ans
- return level(g,W2,s,goal)
+ return level(g,W2,s,goal,-1)
