@@ -6,16 +6,17 @@ def room(data,lo,R,C,sr,sc,gr,gc,h0,load):
  W=C+1;r0=sr&1;c0=sc&1;rw=(W-c0)//2;w=(rw+1)|1;sep=b'#'*(w-rw)
  g=bytes(W)+data[lo:lo+R*W];rows=range((r0+1)*W+c0,(R+1)*W,2*W)
  def plane(k):return sep.join(g[p+k:p+k+2*rw:2]for p in rows).translate(T01)+bytes(w+1)
- north=plane(-W);west=plane(-1);seen=bytearray(plane(0))
+ north=plane(-W);west=plane(-1);seen=plane(0)
  s=sr//2*w+sc//2;goal=gr//2*w+gc//2
+ Ni=int.from_bytes(north,'little');Wi=int.from_bytes(west,'little');Si=int.from_bytes(seen,'little')
  if h0>=80:
-  rooms=seen.count(1)
-  if rooms==rw*len(rows)and north.count(1)+west.count(1)>rooms+rooms//64 and not any(west[::w])and not any(north[:w]):
+  rooms=Si.bit_count()
+  if rooms==rw*len(rows)and Ni.bit_count()+Wi.bit_count()>rooms+rooms//64 and not any(west[::w])and not any(north[:w]):
    ans=load('rbit.py')['rbit'](north,west,s,goal,w,h0)
    if ans is not None:return ans
  dests=[-w,-(w+1)//2,-(w-1)//2,-1,1,(w-1)//2,(w+1)//2,w]
- N=len(north);Ni=int.from_bytes(north,'little');Wi=int.from_bytes(west,'little')
- state=(Ni|Ni>>(8*w-1)|Wi<<2|Wi>>5|int.from_bytes(seen,'little')<<4).to_bytes(N,'little')
+ N=len(north)
+ state=(Ni|Ni>>(8*w-1)|Wi<<2|Wi>>5|Si<<4).to_bytes(N,'little')
  P=goal&1;state_c=state[1-P::2];seen_c=bytearray(state[P::2].translate(LEAF));seen_c[goal//2]=1;seen_c+=bytes(w+2)
  M2=0
  for table,o1 in zip(TAB,(-w,w,-1,1)):
@@ -47,8 +48,7 @@ def room(data,lo,R,C,sr,sc,gr,gc,h0,load):
   for p in f:
    for o in OFF2[M2[p]]:
     n=p+o
-    if seen_c[n]:
-     if n==gi:return 2*d
-     seen_c[n]=0;ap(n)
+    if seen_c[n]:seen_c[n]=0;ap(n)
+  if not seen_c[gi]:return 2*d
   f,nxt=nxt,f;nxt.clear()
  return-1
