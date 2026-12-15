@@ -37,15 +37,17 @@ def bitset(g,W,s,goal,cap,h0,density):
 def solve_gen(data,lo,R,C,sr,sc,gr,gc,h0,density,cells,load):
  W=C+1;hi=lo+R*W;W2=W|1
  if W2==W:
-  g=bytearray(W+R*W+W);g[W:W+R*W]=data[lo:hi].translate(T01);s=(sr+1)*W+sc;goal=(gr+1)*W+gc
+  g=bytearray(W+R*W+W);g[W:W+R*W]=data[lo:hi].translate(T01)
  else:
-  g=bytearray(b'\x00'*W2+data[lo:hi].replace(b'\n',b'\n\n').translate(T01)+b'\x00'*W2)
-  s=(sr+1)*W2+sc;goal=(gr+1)*W2+gc
+  g=bytearray(data[lo:hi].replace(b'\n',b'\n\n').translate(T01));g[:0]=bytes(W2);g+=bytes(W2)
+ s=(sr+1)*W2+sc;goal=(gr+1)*W2+gc
  if density<9:
   low=density<0.25
   if cells>=10000:
    ans=load('aux.py')['scan'](g,W2,goal,s,600 if density<0.08 else 160 if low else 24)
    if ans is not None:return ans
+   if C>=8*R and h0>=128:
+    g,W2=load('trans.py')['trans'](g,W2,R,C);s=(sc+1)*W2+sr;goal=(gc+1)*W2+gr
   if not low and cells>16384:
    ans=load('aux.py')['level'](bytearray(g),W2,s,goal,48)
    if ans is not None:return ans

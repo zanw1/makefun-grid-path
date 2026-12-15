@@ -42,13 +42,13 @@ def room(data,lo,R,C,sr,sc,gr,gc,h0,load):
     n=s+o
     if n==goal:return 2
     if seen_c[n//2]:seen_c[n//2]=0;f.append(n//2)
- nxt=[]
+ nxt=[];seen=seen_c;m2=M2;off=OFF2
  while f:
-  d+=2;ap=nxt.append
+  d+=2
   for p in f:
-   for o in OFF2[M2[p]]:
+   for o in off[m2[p]]:
     n=p+o
-    if seen_c[n]:seen_c[n]=0;ap(n)
-  if not seen_c[gi]:return 2*d
+    if seen[n]:seen[n]=0;nxt.append(n)
+  if not seen[gi]:return 2*d
   f,nxt=nxt,f;nxt.clear()
  return-1

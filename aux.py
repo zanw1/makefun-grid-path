@@ -3,16 +3,16 @@ def level(g,W,s,goal,probe):
  while f:
   if d==probe and len(f)>=6:return None
   if probe>0 and len(f)>=7 and d in(24,96,160):return None
-  d+=1;ap=nxt.append
+  d+=1
   for p in f:
    n=p-W
-   if g[n]:g[n]=0;ap(n)
+   if g[n]:g[n]=0;nxt.append(n)
    n=p+W
-   if g[n]:g[n]=0;ap(n)
+   if g[n]:g[n]=0;nxt.append(n)
    n=p-1
-   if g[n]:g[n]=0;ap(n)
+   if g[n]:g[n]=0;nxt.append(n)
    n=p+1
-   if g[n]:g[n]=0;ap(n)
+   if g[n]:g[n]=0;nxt.append(n)
   if not g[goal]:return d
   f,nxt=nxt,f;nxt.clear()
  return-1
