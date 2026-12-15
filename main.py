@@ -14,9 +14,17 @@ def solve_one(data,lo,R,C):
  cells=R*C;density=9
  if cells>=512:
   samp=data[lo:hi:37];density=samp.count(35)/max(1,len(samp)-samp.count(10))
- if 0.3<=density<9 and(sr in(0,R-1)or sc in(0,C-1)):
-  ans=load('proj.py')['proj_try'](data,lo,R,C,sr,sc,gr,gc)
-  if ans is not None:return ans
+ if 0.2<=density<9:
+  row_ok=sr!=gr and b'#'not in data[lo+sr*W:lo+sr*W+C].strip(b'#')
+  col_ok=sc!=gc and b'#'not in data[lo+sc:hi:W].strip(b'#')
+  if row_ok or col_ok:
+   iproj=load('proj.py')['iproj']
+   if row_ok:
+    ans=iproj(lambda r:data[lo+r*W:lo+r*W+C],sr,sc,gr,gc)
+    if ans is not None:return ans
+   if col_ok:
+    ans=iproj(lambda c:data[lo+c:hi:W],sc,sr,gc,gr)
+    if ans is not None:return ans
  if 0.35<=density<9 and(sr&1)==(gr&1)and(sc&1)==(gc&1):
   pc=(sc&1)^1;lattice=True;ref=b'#'*((C-pc+1)//2)
   for r in range((sr&1)^1,R,2):
@@ -25,8 +33,8 @@ def solve_one(data,lo,R,C):
  for r,c in((sr,sc),(gr,gc)):
   p=lo+r*W+c
   if(r==0 or data[p-W]==35)and(r==R-1 or data[p+W]==35)and(c==0 or data[p-1]==35)and(c==C-1 or data[p+1]==35):return-1
- if density<0.25 and h0>=20 and(max(R,C)<=4*min(R,C)or density<0.16):
-  ans=load('greedy.py')['greedy'](data,lo,W,s,goal,sr,sc,gr,gc,h0)
+ if density<0.25 and h0>=20:
+  ans=load('greedy.py')['greedy'](data,lo,R,C,s,goal,sr,sc,gr,gc,density)
   if ans is not None:return ans
  return load('bit.py')['solve_gen'](data,lo,R,C,sr,sc,gr,gc,h0,density,cells,load)
 def main():

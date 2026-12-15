@@ -25,7 +25,7 @@ def room(data,lo,R,C,sr,sc,gr,gc,h0,load):
   elif dl<0:shifted=bytes(-dl)+state_c[:dl]
   else:shifted=state_c
   M2|=int.from_bytes(shifted.translate(table),'little')
- M2=M2.to_bytes(len(seen_c),'little')
+ M2=M2.to_bytes(len(seen_c),'little');seen_c=list(seen_c)
  OFF2=OFFC.get(w)
  if OFF2 is None:
   OFF2=[()]

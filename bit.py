@@ -35,19 +35,7 @@ def bitset(g,W,s,goal,cap,h0,density):
   d+=2*B;delta=Fc<<off if off else Fc
   live^=delta
 def solve_gen(data,lo,R,C,sr,sc,gr,gc,h0,density,cells,load):
- W=C+1;hi=lo+R*W
- if 0.2<=density<9:
-  row_ok=sr!=gr and b'#'not in data[lo+sr*W:lo+sr*W+C].strip(b'#')
-  col_ok=sc!=gc and b'#'not in data[lo+sc:hi:W].strip(b'#')
-  if row_ok or col_ok:
-   iproj=load('proj.py')['iproj']
-   if row_ok:
-    ans=iproj(lambda r:data[lo+r*W:lo+r*W+C],sr,sc,gr,gc)
-    if ans is not None:return ans
-   if col_ok:
-    ans=iproj(lambda c:data[lo+c:hi:W],sc,sr,gc,gr)
-    if ans is not None:return ans
- W2=W|1
+ W=C+1;hi=lo+R*W;W2=W|1
  if W2==W:
   g=bytearray(W+R*W+W);g[W:W+R*W]=data[lo:hi].translate(T01);s=(sr+1)*W+sc;goal=(gr+1)*W+gc
  else:
