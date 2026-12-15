@@ -1,8 +1,8 @@
 def level(g,W,s,goal,probe):
  g[s]=0;f=[s];d=0;nxt=[]
  while f:
-  if d==probe and len(f)>=6:return None
-  if probe>0 and len(f)>=7 and d in(24,96,160):return None
+  if d==probe and len(f)>=5:return None
+  if probe>0 and len(f)>=7 and d in(24,96,160,256,384,512,768,1024):return None
   d+=1
   for p in f:
    n=p-W

@@ -4,7 +4,7 @@ def pack(g,par):
  for j in range(8):x+=int.from_bytes(g[par+2*j::16],'little')<<j
  return x
 def bitset(g,W,s,goal,cap,h0,density):
- B=12 if W<=280 else 16
+ B=12
  live=pack(g,s&1);A1=pack(g,1-(s&1));odd=h0&1
  k=int(h0*0.6)if density>=0.20 else 0;k-=k%(2*B);T=1<<(goal//2)
  if k>=2*B:
@@ -44,13 +44,19 @@ def solve_gen(data,lo,R,C,sr,sc,gr,gc,h0,density,cells,load):
  if density<9:
   low=density<0.25
   if cells>=10000:
-   ans=load('aux.py')['scan'](g,W2,goal,s,600 if density<0.08 else 160 if low else 24)
-   if ans is not None:return ans
+   if density<0.43:
+    ans=load('aux.py')['scan'](g,W2,goal,s,600 if density<0.08 else 160 if low else 24)
+    if ans is not None:return ans
    if C>=8*R and h0>=128:
     g,W2=load('trans.py')['trans'](g,W2,R,C);s=(sc+1)*W2+sr;goal=(gc+1)*W2+gr
   if not low and cells>16384:
-   ans=load('aux.py')['level'](bytearray(g),W2,s,goal,48)
-   if ans is not None:return ans
+   if density<0.43:
+    ans=load('aux.py')['level'](bytearray(g),W2,s,goal,12 if density<0.40 and cells<=65536 else 48)
+    if ans is not None:return ans
+   if goal>s and cells>=90000 and density<0.43:
+    ans=load('aux.py')['level'](bytearray(g),W2,goal,s,48)
+    if ans is not None:return ans
+  if goal>s:s,goal=goal,s
   ans=bitset(g,W2,s,goal,(2000 if low else 2500)+h0,h0,density)
   if ans is not None:return ans
  return load('aux.py')['level'](g,W2,s,goal,-1)
