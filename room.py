@@ -64,9 +64,16 @@ def room(data,lo,R,C,sr,sc,gr,gc,h0,load,rr,rc):
     nr,nc=r+dr,c+dc
     if 0<=nr<R and 0<=nc<C and(data[lo+(r+dr)*W+c]!=35 or data[lo+r*W+c+dc]!=35):out.append((nr//2*w+nc//2,2))
   return out
+ for r,c,or_,oc in((sr,sc,gr,gc),(gr,gc,sr,sc)):
+  if(r&1)!=rr and(c&1)!=rc:
+   for dr,dc in((1,0),(-1,0),(0,1),(0,-1)):
+    nr,nc=r+2*dr,c+2*dc
+    if 0<=nr<R and 0<=nc<C and data[lo+(r+dr)*W+c+dc]!=35 and data[lo+nr*W+nc]!=35:
+     if nr==or_ and nc==oc:return 2
+     return None
  src=[(i,o)for i,o in endpoint(sr,sc)if seen[i]]
  tgt=[(i,o)for i,o in endpoint(gr,gc)if seen[i]]
- if not src or not tgt:return-1
+ if not src or not tgt:return None
  def nbrs(idx):
   out=[]
   if north[idx]and seen[idx-w]:out.append(idx-w)
