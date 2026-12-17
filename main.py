@@ -29,16 +29,12 @@ def solve_one(data,lo,R,C):
   p=lo+r*W+c
   if(r==0 or data[p-W]==35)and(r==R-1 or data[p+W]==35)and(c==0 or data[p-1]==35)and(c==C-1 or data[p+1]==35):return-1
  if (0.30 if cells>=10000 else 0.35)<=density<9:
-  for rr,rc in(((sr&1,sc&1),(sr&1,(sc&1)^1),((sr&1)^1,sc&1),((sr&1)^1,(sc&1)^1))if cells>=10000 else((sr&1,sc&1),)if(sr&1)==(gr&1)and(sc&1)==(gc&1)else()):
-   pc=rc^1;lattice=True;ref=b'#'*((C-pc+1)//2)
-   for r in range(rr^1,R,2):
-    seg=data[lo+r*W+pc:lo+r*W+C:2]
-    if seg!=ref and seg.replace(b'S',b'#').replace(b'G',b'#')!=ref:lattice=False;break
-   if lattice:
-    ans=load('room.py')['room'](data,lo,R,C,sr,sc,gr,gc,h0,load,rr,rc)
-    if ans is not None:return ans
+  m=R//2
+  if m+1>=R or b'..'not in data[lo+m*W:lo+m*W+C]or b'..'not in data[lo+(m+1)*W:lo+(m+1)*W+C]:
+   ans=load('room.py')['try_room'](data,lo,R,C,sr,sc,gr,gc,h0,load,cells)
+   if ans is not None:return ans
  if density<0.25 and h0>=20:
-  ans=load('greedy.py')['greedy'](data,lo,R,C,s,goal,sr,sc,gr,gc,density)
+  ans=load('greedy.py')['greedy'](data,lo,R,C,s,goal,sr,sc,gr,gc,density,load)
   if ans is not None:return ans
  return load('bit.py')['solve_gen'](data,lo,R,C,sr,sc,gr,gc,h0,density,cells,load)
 def main():
