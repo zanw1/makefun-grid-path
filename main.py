@@ -20,7 +20,7 @@ def solve_one(data,lo,R,C):
   if row_ok or col_ok:
    iproj=load('proj.py')['iproj']
    if row_ok:
-    ans=iproj(lambda r:data[lo+r*W:lo+r*W+C],sr,sc,gr,gc)
+    ans=load('proj.py')['iproj_row'](data,lo,W,C,sr,sc,gr,gc)
     if ans is not None:return ans
    if col_ok:
     ans=iproj(lambda c:data[lo+c:hi:W],sc,sr,gc,gr)

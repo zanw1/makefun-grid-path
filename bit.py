@@ -10,7 +10,7 @@ def solve_gen(data,lo,R,C,sr,sc,gr,gc,h0,density,cells,load):
   low=density<0.25
   if cells>=10000:
    if density<0.43:
-    ans=load('scan.py')['scan'](g,W2,goal,s,600 if density<0.08 else 160 if low else 24)
+    ans=load('scan.py')['scan'](g,W2,goal,s,600 if density<0.08 else min(160,max(24,W2)) if low else 24)
     if ans is not None:return ans
    if C>=8*R and h0>=128:
     g,W2=load('trans.py')['trans'](g,W2,R,C);s=(sc+1)*W2+sr;goal=(gc+1)*W2+gr

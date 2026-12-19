@@ -1,8 +1,7 @@
 def bits(g):
- x=y=0
- for j in range(8):
-  x+=int.from_bytes(g[2*j::16],'little')<<j
-  y+=int.from_bytes(g[1+2*j::16],'little')<<j
+ f=int.from_bytes
+ x=f(g[0::16],'little')+(f(g[2::16],'little')<<1)+(f(g[4::16],'little')<<2)+(f(g[6::16],'little')<<3)+(f(g[8::16],'little')<<4)+(f(g[10::16],'little')<<5)+(f(g[12::16],'little')<<6)+(f(g[14::16],'little')<<7)
+ y=f(g[1::16],'little')+(f(g[3::16],'little')<<1)+(f(g[5::16],'little')<<2)+(f(g[7::16],'little')<<3)+(f(g[9::16],'little')<<4)+(f(g[11::16],'little')<<5)+(f(g[13::16],'little')<<6)+(f(g[15::16],'little')<<7)
  return x,y
 def rbit(north,west,s,goal,w,h0):
  k=w//2;L,Rm=bits(west);U,D=bits(north);D>>=k

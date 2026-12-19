@@ -26,6 +26,11 @@ def bitset(g,W,s,goal,cap,h0,density):
   off=(delta&-delta).bit_length()-1-B*W
   if off>0:livec=live>>off;A1c=A1>>off;Fc=delta>>off;Tc=T>>off if d+2*B>=need else 0
   else:off=0;livec=live;A1c=A1;Fc=delta;Tc=T
+  if d+2*B<need:
+   for j in range(B):
+    U=Fc|Fc<<a;H=(U|U>>c)&A1c;U=H|H<<c;Fc=(U|U>>a)&livec
+    if not Fc:return-1
+   d+=2*B;delta=Fc<<off if off else Fc;live^=delta;continue
   dd=d
   for j in range(B):
    dd+=2;U=Fc|Fc<<a;H=(U|U>>c)&A1c;U=H|H<<c;Fc=(U|U>>a)&livec
